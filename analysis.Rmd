@@ -1,0 +1,458 @@
+---
+title: "Kinase Inhibitor Hit Identification and Prioritization"
+author: "Tabinda Ahmad"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    number_sections: true
+    theme: cosmo
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE,
+  fig.align = "center",
+  out.width = "95%"
+)
+```
+
+# Project background and objectives
+
+Parallel medicinal chemistry (PMC) enables the synthesis and evaluation of compound libraries to support hit identification and lead optimization.
+
+However, biological potency alone is not sufficient for compound prioritization. Physicochemical properties such as aqueous solubility, lipophilicity, molecular weight and polar surface area must also be considered.
+
+This independent portfolio project applies exploratory data analysis, statistical methods and data visualization in R to investigate these relationships and support compound prioritization.
+
+The main objectives are to:
+
+- Assess data quality and missing values.
+- Compare potency distributions across five PMC libraries.
+- Identify compounds meeting multiple screening criteria.
+- Investigate relationships between potency and physicochemical properties.
+- Evaluate differences in prioritized hit rates.
+- Explore the sensitivity of hit selection to different potency thresholds.
+
+**Data confidentiality:** All data used in this project are synthetic. No employer, client or proprietary experimental data are included.
+
+# Load the analysis
+
+The analytical workflow is maintained in a separate R script to support reproducibility.
+
+```{r run-analysis, include=FALSE}
+source("analysis.R", local = TRUE)
+```
+
+# Dataset description
+
+The dataset contains 1,000 fictional kinase inhibitors distributed across five PMC libraries, with 200 compounds per library.
+
+| Variable | Description |
+|---|---|
+| Compound_ID | Unique compound identifier |
+| PMC_Library | Parallel medicinal chemistry library |
+| IC50_nM | Half-maximal inhibitory concentration in nM |
+| Solubility_uM | Aqueous solubility in micromolar |
+| LogD | Lipophilicity descriptor |
+| TPSA_A2 | Topological polar surface area |
+| MW_g_mol | Molecular weight in g/mol |
+
+```{r dataset}
+dim(kinase_library)
+knitr::kable(head(kinase_library))
+```
+
+# Data quality assessment
+
+Missing values and duplicate compound identifiers were examined before analysis.
+
+```{r quality-checks}
+sum(duplicated(kinase_library$Compound_ID))
+
+knitr::kable(
+  data.frame(
+    Variable = names(kinase_library),
+    Missing_Values = colSums(is.na(kinase_library))
+  ),
+  row.names = FALSE
+)
+```
+
+No duplicate compound identifiers were identified.
+
+Missing values were retained rather than replaced with artificial measurements. Analyses excluded missing observations where appropriate.
+
+# Potency classification
+
+Compounds were classified using illustrative IC50 thresholds.
+
+| Classification | IC50 |
+|---|---|
+| Potent | Below 50 nM |
+| Moderate | 50 to below 500 nM |
+| Weak | 500 nM or above |
+| Not measured | Missing IC50 |
+
+```{r potency-classification}
+table(kinase_library$Potency_Class)
+
+round(
+  prop.table(table(kinase_library$Potency_Class)) * 100,
+  1
+)
+```
+
+## Overall potency distribution
+
+```{r potency-histogram}
+knitr::include_graphics(
+  "figures/01_potency_histogram.png"
+)
+```
+
+A logarithmic scale was used because IC50 values span several orders of magnitude.
+
+## Potency classification by library
+
+```{r library-potency}
+knitr::include_graphics(
+  "figures/02_library_potency_classes.png"
+)
+```
+
+PMC-A contains the highest proportion of potent compounds, whereas PMC-D contains fewer potent compounds.
+
+# Potency and physicochemical properties
+
+## Potency versus aqueous solubility
+
+```{r potency-solubility}
+knitr::include_graphics(
+  "figures/03_potency_solubility.png"
+)
+```
+
+Lower IC50 values indicate greater potency, while higher aqueous solubility is generally desirable.
+
+The scatterplot illustrates why compound selection should consider both biological activity and physicochemical properties.
+
+## Combined visualization
+
+```{r combined-figures}
+knitr::include_graphics(
+  "figures/04_combined_plots.png"
+)
+```
+
+# Multi-parameter hit prioritization
+
+Compounds were prioritized using the following illustrative screening criteria.
+
+| Property | Selection criterion |
+|---|---|
+| IC50 | Below 100 nM |
+| Solubility | At least 10 micromolar |
+| LogD | Between 1 and 3.5 |
+| TPSA | At most 100 square angstroms |
+| Molecular weight | At most 500 g/mol |
+
+Compounds with missing required measurements were not selected.
+
+```{r prioritized-hits}
+nrow(prioritized_hits)
+
+knitr::kable(
+  head(prioritized_hits, 10),
+  digits = 2
+)
+```
+
+A total of 245 compounds met all selection criteria, representing 24.5% of the original dataset.
+
+These compounds are illustrative screening candidates, not experimentally validated biological hits.
+
+## Library-level comparison
+
+```{r library-summary}
+knitr::kable(
+  library_summary,
+  digits = 2
+)
+```
+
+Potent rate was calculated using compounds with measured IC50 values.
+
+Prioritized hit rate was calculated using all compounds in each library, including compounds that could not be selected because of missing measurements.
+
+PMC-C produced the highest prioritized hit rate of 42%, despite PMC-A having greater overall potency.
+
+# Descriptive statistics
+
+Descriptive statistics were calculated to compare IC50 distributions across the five libraries.
+
+```{r descriptive-statistics}
+knitr::kable(
+  potency_stats,
+  digits = 2
+)
+```
+
+The mean, median, standard deviation, quartiles and interquartile range describe the central tendency and variability of potency measurements.
+
+The median is particularly useful for comparing right-skewed IC50 distributions.
+
+## Comparison of potency distributions
+
+```{r potency-boxplot}
+knitr::include_graphics(
+  "figures/05_library_potency_boxplot.png"
+)
+```
+
+PMC-A has the lowest median IC50, while PMC-D has the highest median IC50.
+
+Individual compound measurements are displayed alongside the boxplots to illustrate within-library variability.
+
+# Confidence intervals for prioritized hit rates
+
+Wilson 95% confidence intervals were calculated for the prioritized hit proportions.
+
+```{r confidence-intervals}
+knitr::kable(
+  hit_ci,
+  digits = 2
+)
+```
+
+```{r confidence-interval-plot}
+knitr::include_graphics(
+  "figures/06_hit_rate_confidence_intervals.png"
+)
+```
+
+Confidence intervals illustrate the uncertainty associated with estimated hit proportions under a binomial sampling model.
+
+Because the dataset is synthetic, these intervals demonstrate the statistical method rather than establish real-world screening performance.
+
+# Chi-square test of independence
+
+A Pearson chi-square test was performed to examine the association between PMC library membership and prioritized hit status.
+
+**Null hypothesis:** Prioritized hit status is independent of PMC library membership.
+
+**Alternative hypothesis:** Prioritized hit status is associated with PMC library membership.
+
+```{r chi-square}
+knitr::kable(hit_table)
+
+chi_result
+
+knitr::kable(chi_result$expected)
+
+min(chi_result$expected)
+```
+
+The minimum expected frequency is 49, satisfying the conventional expected-frequency criterion for the chi-square approximation.
+
+The test produced a chi-square statistic of approximately 65.09 with four degrees of freedom and a p-value of approximately 2.46e-13.
+
+The null hypothesis is rejected at the 5% significance level, assuming independent observations.
+
+The result indicates an association within the synthetic dataset but does not establish which individual library pairs differ significantly.
+
+# Correlation analysis
+
+Pearson and Spearman correlation coefficients were calculated to investigate relationships between compound properties.
+
+Pearson correlation measures linear association, while Spearman correlation measures monotonic association using ranks.
+
+## Pearson correlation
+
+```{r pearson-correlation}
+knitr::kable(
+  round(pearson_cor, 2)
+)
+```
+
+## Spearman correlation
+
+```{r spearman-correlation}
+knitr::kable(
+  round(spearman_cor, 2)
+)
+```
+
+```{r correlation-heatmap}
+knitr::include_graphics(
+  "figures/07_spearman_correlation_heatmap.png"
+)
+```
+
+A negative Spearman correlation of approximately -0.66 was observed between LogD and aqueous solubility.
+
+This illustrates a potential physicochemical trade-off: increasing lipophilicity may be associated with decreasing aqueous solubility.
+
+Correlation does not establish causation, and these relationships originate from synthetic data.
+
+# Multiple linear regression
+
+Multiple linear regression was used to investigate the association between log-transformed IC50 and physicochemical properties while accounting for PMC library membership.
+
+The explanatory variables were:
+
+- LogD
+- Log-transformed aqueous solubility
+- TPSA
+- Molecular weight
+- PMC library membership
+
+The regression analysis included 955 complete observations.
+
+```{r regression-summary}
+summary(potency_model)
+```
+
+```{r regression-coefficients}
+regression_display <- as.data.frame(regression_results)
+
+regression_display[["Pr(>|t|)"]] <- formatC(
+  regression_display[["Pr(>|t|)"]],
+  format = "e",
+  digits = 3
+)
+
+knitr::kable(
+  regression_display,
+  digits = 5
+)
+```
+
+The model produced an R-squared of approximately 0.379 and an adjusted R-squared of approximately 0.374.
+
+Approximately 37.9% of the observed variability in log-transformed IC50 was explained by the fitted model.
+
+PMC library membership was associated with potency after adjustment for the included physicochemical properties.
+
+The individual physicochemical predictors did not reach statistical significance at the 5% level in this model.
+
+The model is exploratory and has not been independently validated for prediction.
+
+# Regression diagnostics
+
+Regression diagnostic plots were examined to assess the suitability of the fitted linear regression model.
+
+```{r regression-diagnostics, out.width="100%", echo=FALSE}
+
+knitr::include_graphics(
+  "figures/08_regression_diagnostics.png"
+)
+```
+
+The regression diagnostic plots suggest the following:
+
+- **Residuals vs Fitted:** Residuals are generally distributed around zero, with no strong systematic curvature.
+- **Q-Q Residuals:** Most points follow the reference line, suggesting approximate normality, with minor deviations at the tails.
+- **Scale-Location:** The residual spread is relatively consistent across fitted values, suggesting approximately constant variance.
+- **Residuals vs Leverage:** A few observations warrant further investigation, but no obvious extreme influential observations are apparent from visual inspection.
+
+Overall, the diagnostic plots suggest that the linear regression model is reasonably appropriate for exploratory analysis. However, visual inspection alone cannot confirm that all model assumptions are satisfied.
+
+## Multicollinearity
+
+Variance inflation factors were examined to assess redundancy among explanatory variables.
+
+```{r multicollinearity}
+knitr::kable(
+  car::vif(potency_model),
+  digits = 3
+)
+```
+
+The adjusted generalized variance inflation factors do not indicate substantial multicollinearity among the included model terms.
+
+# Sensitivity analysis
+
+Sensitivity analysis was performed to evaluate how changing the IC50 threshold affects the number of prioritized compounds.
+
+All other physicochemical selection criteria were held constant.
+
+```{r sensitivity-results}
+knitr::kable(
+  sensitivity_results,
+  digits = 2
+)
+```
+
+```{r sensitivity-plot}
+knitr::include_graphics(
+  "figures/09_sensitivity_analysis.png"
+)
+```
+
+At an IC50 threshold below 25 nM, 100 compounds met the selection criteria.
+
+At the original threshold below 100 nM, 245 compounds were prioritized.
+
+Relaxing the threshold to below 500 nM increased the number to 417 compounds.
+
+This demonstrates the trade-off between stringent potency requirements and the number of compounds available for further evaluation.
+
+# Key findings
+
+- The dataset contained 1,000 synthetic compounds across five PMC libraries.
+- A total of 370 compounds were classified as potent.
+- A total of 245 compounds met all multi-parameter selection criteria.
+- PMC-A demonstrated the greatest overall potency.
+- PMC-C achieved the highest prioritized hit rate of 42%.
+- Prioritized hit status was associated with PMC library membership.
+- LogD and aqueous solubility demonstrated a negative association.
+- The regression model explained approximately 37.9% of variability in log-transformed IC50.
+- Hit selection was sensitive to the chosen potency threshold.
+
+# Applications in medicinal chemistry
+
+This analytical workflow demonstrates how data analytics can support decision-making in parallel medicinal chemistry and early-stage drug discovery.
+
+Potential applications include:
+
+- Comparing the performance of compound libraries.
+- Prioritizing compounds for follow-up biological assays.
+- Identifying physicochemical property trade-offs.
+- Supporting compound selection for hit-to-lead optimization.
+- Evaluating alternative screening thresholds.
+- Communicating screening results through reproducible reports.
+
+The workflow could be adapted to experimental datasets containing additional information such as selectivity, permeability, metabolic stability and pharmacokinetic properties.
+
+# Limitations
+
+- All compound measurements were generated synthetically.
+- The screening thresholds are illustrative and are not universal drug discovery standards.
+- Missing measurements may affect compound selection and library comparisons.
+- Chemical structures and molecular fingerprints were not included.
+- Target selectivity, assay quality and experimental validation were not evaluated.
+- Statistical inference assumes appropriate sampling and independence conditions.
+- The regression model was not externally validated.
+- No biological or clinical conclusions can be drawn from this dataset.
+
+# Conclusion
+
+This project demonstrates a reproducible R-based workflow integrating medicinal chemistry knowledge with exploratory data analysis, statistical inference, regression and multi-parameter compound prioritization.
+
+The findings illustrate that the most potent library is not necessarily the library with the highest proportion of compounds satisfying multiple selection criteria.
+
+The project provides an educational framework for applying data analytics to compound library assessment and early-stage drug discovery decision-making.
+
+# Reproducibility
+
+The project includes the synthetic dataset, R analysis script, R Markdown report, exported statistical results and figures.
+
+```{r session-information}
+sessionInfo()
+```

@@ -1,0 +1,6 @@
+"PMC_Library","Total_Compounds","Measured_IC50","Potent_Compounds","Prioritized_Hits","Potent_Rate_Percent","Hit_Rate_Percent"
+"PMC-A",200,200,143,46,71.5,23
+"PMC-B",200,196,44,56,22.4,28
+"PMC-C",200,195,100,84,51.3,42
+"PMC-D",200,199,12,16,6,8
+"PMC-E",200,198,71,43,35.9,21.5
