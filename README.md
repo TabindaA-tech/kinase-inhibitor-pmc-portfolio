@@ -1,16 +1,16 @@
-# Kinase Inhibitor Hit Identification and Prioritization
+# Applied Data Analytics and Statistical Modeling in R
 
 ## Project overview
 
-This independent portfolio project applies R programming, exploratory data analysis, statistical methods and data visualization to a synthetic kinase inhibitor screening dataset within a parallel medicinal chemistry (PMC) framework.
+This independent educational project was developed alongside my graduate studies in Health Data Analytics at McGill University. It applies R programming, exploratory data analysis, statistical methods and data visualization to a synthetic kinase inhibitor screening dataset.
 
 The objective is to compare compound libraries, investigate relationships between potency and physicochemical properties, and identify compounds meeting multiple screening criteria.
 
-The project combines my professional experience in medicinal chemistry and parallel library synthesis with the data analytics and statistical methods developed through my graduate studies in Health Data Analytics at McGill University.
+The project demonstrates the practical application of statistical methods, data management and reproducible analytical workflows to scientific data.
 
 ## Data confidentiality
 
-All data used in this project are synthetic and were generated for educational purposes. No employer, client or proprietary experimental data are included. The results do not represent an actual drug discovery campaign.
+All data used in this project are synthetic and were generated exclusively for educational purposes. The results do not represent an actual drug discovery campaign.
 
 ## Dataset
 
